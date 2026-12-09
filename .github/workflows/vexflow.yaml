@@ -1,0 +1,66 @@
+# SPDX-FileCopyrightText: Copyright 2026 The OpenVEX Authors
+# SPDX-License-Identifier: Apache-2.0
+
+name: vexflow
+
+on:
+  # Daily rescan of the monitored branches
+  schedule:
+    - cron: '17 6 * * *'
+
+  # Assessments (slash commands) left by maintainers in the triage issues
+  issue_comment:
+    types: [created]
+
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  update:
+    name: update ${{ matrix.repo }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # Run on schedule and manual triggers, comments only when they are a
+    # slash command in an issue (not a pull request).
+    if: >-
+      github.event_name != 'issue_comment' ||
+      (github.event.issue.pull_request == null && startsWith(github.event.comment.body, '/'))
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # Repositories monitored by vexflow. The default branch of each is
+        # scanned and its triage issues are tracked in this repository.
+        repo:
+          - openvex/go-vex
+          - openvex/discovery
+          - openvex/vexctl
+          - openvex/vexflow
+
+    # Never run two updates of the same repository at once, overlapping
+    # runs would open duplicate triage issues.
+    concurrency:
+      group: vexflow-${{ matrix.repo }}
+      cancel-in-progress: false
+
+    permissions:
+      contents: read
+      issues: write # Open, comment and close the triage issues
+      id-token: write # Sign the VEX attestations with sigstore
+      attestations: write # Publish them to the attestations store of this repo
+
+    steps:
+      - name: Install vexflow
+        uses: carabiner-dev/actions/install/vexflow@2f56fd66c5ef961f72bca3dbacbbfbd9acc717ee # v1.3.2
+        with:
+          version: v0.0.4
+
+      # Always scan: in v0.0.4, running with --scan=false closes the triages
+      # still waiting for an assessment.
+      - name: Update triage processes
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ matrix.repo }}
+        run: vexflow update --repo "$REPO" --branch main --triage-repo "$GITHUB_REPOSITORY"

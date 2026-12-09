@@ -1,0 +1,11 @@
+# Maintainers authorized to assess vulnerabilities in the triage issues of
+# this repository. vexflow only acts on slash commands from these accounts.
+#
+# vexflow reads this file as is: list GitHub logins here, OWNERS_ALIASES
+# and team names are not resolved.
+
+approvers:
+  - cpanato
+  - lumjjb
+  - macedogm
+  - puerco
