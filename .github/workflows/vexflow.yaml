@@ -27,7 +27,7 @@ jobs:
       issues: write # Open, comment and close the triage issues
       id-token: write # Sign the VEX attestations with sigstore
       attestations: write # Publish them to the attestations store of this repo
-    uses: openvex/actions/.github/workflows/triage.yaml@1decce633fdb558e821da92c869f44fe0398a6df # main, no release yet
+    uses: openvex/actions/.github/workflows/triage.yaml@78e93327b0cd091c5159555b30496da487a1f6f5 # main, no release yet
     with:
       # Repositories monitored by vexflow. The main branch of each is
       # scanned and its triage issues are tracked in this repository.
